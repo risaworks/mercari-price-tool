@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f45d50">
+  <meta name="description" content="手元に残したい金額から、送料・販売手数料・梱包資材費を含めた出品価格をかんたんに逆算できる無料ツールです。">
+  <title>いくらで売る？ 出品価格逆算ツール</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --coral: #f45d50;
+      --coral-dark: #d9473d;
+      --coral-soft: #fff1ef;
+      --teal: #078b84;
+      --teal-dark: #066b66;
+      --teal-soft: #edf9f7;
+      --ink: #252323;
+      --muted: #6e6865;
+      --line: #e8e3e0;
+      --surface: #ffffff;
+      --background: #faf9f8;
+      --focus: #1769aa;
+      --shadow: 0 10px 30px rgba(60, 45, 38, .07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(180deg, #fff 0, var(--background) 420px);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      font-size: 16px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+
+    .page {
+      width: min(100%, 800px);
+      margin: 0 auto;
+      padding: max(24px, env(safe-area-inset-top)) 16px max(44px, env(safe-area-inset-bottom));
+    }
+
+    .hero {
+      padding: 8px 4px 14px;
+      text-align: center;
+      font-family: "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    }
+    h1 {
+      margin: 0;
+      line-height: 1.25;
+    }
+    .hero-question {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      color: var(--coral);
+      font-family: "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+      font-size: clamp(1.72rem, 7vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .hero-title {
+      display: block;
+      color: #2a2a2a;
+      font-family: "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+      font-size: clamp(1.78rem, 7.4vw, 2.82rem);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: .025em;
+    }
+    .lead {
+      max-width: 34rem;
+      margin: 7px auto 0;
+      color: var(--muted);
+      font-size: clamp(.99rem, 4vw, 1.08rem);
+      font-weight: 500;
+      line-height: 1.6;
+      letter-spacing: .02em;
+    }
+    .hero-brand {
+      margin: 9px 0 0;
+      color: var(--teal-dark);
+      font-size: .76rem;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .step-card {
+      margin: 0 0 20px;
+      padding: 23px 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .step-heading {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .ui-icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .hero-visual-wrap {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 52px;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    .hero-visual {
+      width: 84px;
+      height: 84px;
+      max-width: none;
+      display: block;
+      object-fit: contain;
+    }
+    .hero-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px auto 0; }
+    .hero-pill {
+      padding: 4px 10px 5px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: .8rem;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: .02em;
+    }
+    .hero-pill.shipping { color: #9e3e36; background: var(--coral-soft); border-color: #f7d4cf; }
+    .hero-pill.fee { color: var(--teal-dark); background: var(--teal-soft); border-color: #ceeae6; }
+    .hero-pill.steps { color: #745b16; background: var(--yellow-soft); border-color: #f0dc8a; }
+    .step-icon { margin-left: -2px; }
+    .step-icon.money, .step-icon.result { color: var(--coral-dark); }
+    .step-icon.shipping { color: var(--teal-dark); }
+    .step-number {
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--coral);
+      font-size: 1rem;
+      font-weight: 900;
+      box-shadow: 0 5px 12px rgba(244, 93, 80, .22);
+    }
+    .step-card:nth-of-type(3) .step-number { background: var(--teal); box-shadow: 0 5px 12px rgba(7, 139, 132, .2); }
+    .step-help { margin: 0 0 20px 45px; color: var(--muted); font-size: .94rem; }
+
+    .money-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border: 2px solid #d8d1cd;
+      border-radius: 16px;
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .money-field:focus-within { border-color: var(--coral); box-shadow: 0 0 0 4px var(--coral-soft); }
+    .money-field input {
+      width: 100%;
+      min-width: 0;
+      height: 68px;
+      padding: 8px 52px 8px 16px;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: 2rem;
+      font-weight: 850;
+      text-align: right;
+      letter-spacing: .02em;
+    }
+    .money-field .unit { position: absolute; right: 18px; font-size: 1.1rem; font-weight: 800; pointer-events: none; }
+    .field-note { margin: 8px 2px 0; color: var(--muted); font-size: .85rem; }
+    .packing-cost {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed #ddd6d1;
+    }
+    .packing-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-size: .95rem;
+      font-weight: 800;
+    }
+    .packing-help { margin: 0 0 9px; color: var(--muted); font-size: .84rem; }
+    .packing-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: min(100%, 250px);
+      border: 1.5px solid #d8d1cd;
+      border-radius: 13px;
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .packing-field:focus-within { border-color: var(--teal); box-shadow: 0 0 0 4px var(--teal-soft); }
+    .packing-field input {
+      width: 100%;
+      min-width: 0;
+      height: 52px;
+      padding: 7px 43px 7px 13px;
+      border: 0;
+      outline: 0;
+      color: var(--ink);
+      background: transparent;
+      font-size: 1.18rem;
+      font-weight: 750;
+      text-align: right;
+    }
+    .packing-field .unit { position: absolute; right: 14px; font-size: .95rem; font-weight: 800; pointer-events: none; }
+    .fee-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border: 1px solid #f1d7a0;
+      border-radius: 12px;
+      color: #63501e;
+      background: #fff9e8;
+      font-size: .89rem;
+    }
+    .fee-note strong { color: var(--ink); font-weight: 850; }
+    .fee-mark {
+      flex: 0 0 24px;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: #725713;
+      background: #ffe49b;
+      font-size: .72rem;
+      font-weight: 900;
+    }
+    .input-error { display: none; margin: 9px 0 0; color: #a52e27; font-size: .84rem; font-weight: 700; }
+    .input-error.visible { display: block; }
+
+    .category-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+      margin-bottom: 14px;
+      padding: 5px;
+      border-radius: 14px;
+      background: #f1efed;
+    }
+    .category-tab {
+      min-height: 56px;
+      padding: 9px 5px;
+      border: 0;
+      border-radius: 10px;
+      color: #625d5a;
+      background: transparent;
+      font-size: clamp(.84rem, 3.35vw, .94rem);
+      font-weight: 800;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+    .category-tab[aria-selected="true"] {
+      color: #fff;
+      background: var(--teal-dark);
+      box-shadow: 0 5px 12px rgba(6, 107, 102, .28);
+    }
+    .category-tab:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 40%, transparent); outline-offset: 2px; }
+    .category-hint { margin: 0 2px 11px; color: var(--muted); font-size: .83rem; }
+    .shipping-list { display: grid; gap: 10px; }
+    .shipping-option { position: relative; display: block; cursor: pointer; }
+    .shipping-option input { position: absolute; opacity: 0; pointer-events: none; }
+    .option-body {
+      min-height: 70px;
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 11px;
+      padding: 13px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      transition: border-color .15s, background .15s, transform .15s;
+    }
+    .shipping-option:active .option-body { transform: scale(.99); }
+    .radio-dot {
+      width: 21px;
+      height: 21px;
+      border: 2px solid #b8b1ad;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: inset 0 0 0 4px #fff;
+    }
+    .shipping-option input:checked + .option-body { border-color: var(--teal); background: var(--teal-soft); }
+    .shipping-option input:checked + .option-body .radio-dot { border-color: var(--teal); background: var(--teal); }
+    .shipping-option input:focus-visible + .option-body { outline: 3px solid color-mix(in srgb, var(--focus) 35%, transparent); outline-offset: 2px; }
+    .option-body > span:nth-child(2) { min-width: 0; }
+    .option-name { display: block; font-size: 1.02rem; font-weight: 800; line-height: 1.35; }
+    .option-place { display: block; overflow: hidden; margin-top: 3px; color: var(--muted); font-size: .8rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+    .option-price { white-space: nowrap; font-size: 1.08rem; font-weight: 900; }
+
+    .result-card {
+      overflow: hidden;
+      border: 2px solid var(--coral);
+      border-radius: 18px;
+      background: #fff;
+    }
+    .result-main { padding: 20px 16px 18px; color: #fff; background: linear-gradient(135deg, var(--coral), #ff786b); text-align: center; }
+    .result-kicker { margin: 0; font-size: .82rem; font-weight: 800; }
+    .result-price { margin: 2px 0 3px; font-size: clamp(2.6rem, 13vw, 4rem); font-weight: 900; line-height: 1.15; letter-spacing: -.03em; }
+    .result-price .yen { margin-left: 4px; font-size: .45em; }
+    .result-ok { margin: 0; font-size: .85rem; font-weight: 800; }
+    .copy-area { margin-top: 14px; }
+    .copy-button {
+      min-width: 184px;
+      min-height: 48px;
+      padding: 10px 18px;
+      border: 1px solid rgba(255, 255, 255, .8);
+      border-radius: 999px;
+      color: var(--coral-dark);
+      background: #fff;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(126, 47, 40, .18);
+    }
+    .copy-button:active { transform: translateY(1px); }
+    .copy-button:focus-visible { outline: 3px solid #ffe49b; outline-offset: 3px; }
+    .copy-status { min-height: 1.4em; margin: 6px 0 0; font-size: .76rem; font-weight: 800; }
+    .breakdown { margin: 0; padding: 11px 16px 13px; }
+    .breakdown-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px dashed #ded7d3; }
+    .breakdown-row:last-child { border: 0; }
+    .breakdown dt { color: var(--muted); font-size: .95rem; }
+    .breakdown dd { margin: 0; white-space: nowrap; font-weight: 850; }
+    .breakdown .take-home dt, .breakdown .take-home dd { color: var(--coral-dark); font-weight: 900; }
+    .formula-note { margin: 12px 2px 0; color: var(--muted); font-size: .82rem; text-align: center; }
+
+    .info-section { margin-top: 28px; }
+    .info-section h2 { margin: 0 0 12px; font-size: 1.15rem; }
+    .place-grid { display: grid; gap: 10px; }
+    .place-card { padding: 15px 16px; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
+    .place-card h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 3px; font-size: 1rem; }
+    .place-card p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .place-card.easy { border-left: 4px solid var(--coral); }
+    .place-card.yuyu { border-left: 4px solid var(--teal); }
+    .notice { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 14px 15px; border-radius: 13px; color: #665321; background: #fff8dd; font-size: .86rem; }
+    .notice .ui-icon { margin-top: 2px; color: #997411; }
+
+    footer { margin-top: 34px; color: var(--muted); font-size: .72rem; text-align: center; }
+    .brand { margin: 0 0 5px; color: var(--teal-dark); font-size: .82rem; font-weight: 850; letter-spacing: .04em; }
+    footer p { margin: 3px 0; }
+
+    @media (min-width: 560px) {
+      .page { padding-inline: 24px; }
+      .step-card { padding: 28px; }
+      .place-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <!-- 細い線と角丸をそろえた共通SVGアイコン -->
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="icon-calculator" viewBox="0 0 24 24">
+      <rect x="5" y="2" width="14" height="20" rx="2"></rect>
+      <path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h4"></path>
+    </symbol>
+    <symbol id="icon-yen" viewBox="0 0 24 24">
+      <path d="M7 4l5 7 5-7M8 11h8M8 15h8M12 11v8"></path>
+    </symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24">
+      <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"></path>
+    </symbol>
+    <symbol id="icon-tag" viewBox="0 0 24 24">
+      <path d="M20.6 13.4L11 3H4v7l9.6 9.6a2 2 0 0 0 2.8 0l4.2-4.2a1.9 1.9 0 0 0 0-2z"></path>
+      <circle cx="8" cy="7" r="1"></circle>
+    </symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24">
+      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"></path>
+      <circle cx="12" cy="10" r="2.5"></circle>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M12 11v5M12 8h.01"></path>
+    </symbol>
+  </svg>
+  <main class="page">
+    <header class="hero">
+      <h1>
+        <span class="hero-question">
+          いくらで売る？
+          <span class="hero-visual-wrap"><img class="hero-visual" src="./値札と配送ボックスのアイコン.png" alt="値札と配送ボックス"></span>
+        </span>
+        <span class="hero-title">出品価格逆算ツール</span>
+      </h1>
+      <div class="hero-pills" aria-label="ツールの特徴">
+        <span class="hero-pill shipping">送料込み</span>
+        <span class="hero-pill fee">手数料10%</span>
+        <span class="hero-pill steps">3ステップ</span>
+      </div>
+      <p class="lead">メルカリ初心者向け｜送料・販売手数料を含めてかんたん計算</p>
+      <p class="hero-brand">by らくろぐ</p>
+    </header>
+
+    <section class="step-card" aria-labelledby="step1-title">
+      <h2 class="step-heading" id="step1-title"><span class="step-number">1</span><svg class="ui-icon step-icon money" aria-hidden="true"><use href="#icon-yen"></use></svg>残したい金額を入力</h2>
+      <p class="step-help">売れたあと、手元に残したい金額はいくらですか？</p>
+      <label class="money-field" for="desiredAmount">
+        <input id="desiredAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="3,000" value="3,000" aria-describedby="amount-note fee-note amount-error">
+        <span class="unit">円</span>
+      </label>
+      <p class="field-note" id="amount-note">半角数字で入力してください（例：3,000円）</p>
+      <p class="input-error" id="amount-error" role="alert">1円以上の金額を入力してください。</p>
+      <div class="packing-cost">
+        <label class="packing-label" for="packingCost">梱包資材費（任意）</label>
+        <p class="packing-help" id="packing-note">袋・箱・封筒・緩衝材などにかかった金額</p>
+        <div class="packing-field">
+          <input id="packingCost" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="0" aria-describedby="packing-note">
+          <span class="unit">円</span>
+        </div>
+      </div>
+      <p class="fee-note" id="fee-note"><span class="fee-mark" aria-hidden="true">%</span><span><strong>販売手数料：10%で計算</strong><br>手数料を引いたあとの金額を計算します。</span></p>
+    </section>
+
+    <section class="step-card" aria-labelledby="step2-title">
+      <h2 class="step-heading" id="step2-title"><span class="step-number">2</span><svg class="ui-icon step-icon shipping" aria-hidden="true"><use href="#icon-box"></use></svg>発送方法を選ぶ</h2>
+      <p class="step-help">荷物の種類を選び、使いたい発送方法をタップしてください。</p>
+      <div id="shippingGroups"></div>
+    </section>
+
+    <section class="step-card" aria-labelledby="step3-title">
+      <h2 class="step-heading" id="step3-title"><span class="step-number">3</span><svg class="ui-icon step-icon result" aria-hidden="true"><use href="#icon-tag"></use></svg>おすすめ出品価格</h2>
+      <p class="step-help">販売手数料10%・送料・梱包資材費を含めて逆算しています。</p>
+      <div class="result-card" aria-live="polite" aria-atomic="true">
+        <div class="result-main">
+          <p class="result-kicker">この金額以上ならOK</p>
+          <p class="result-price"><span id="recommendedPrice">3,566</span><span class="yen">円</span></p>
+          <p class="result-ok" id="resultMessage">ネコポスを使う場合</p>
+          <div class="copy-area">
+            <button class="copy-button" id="copyPrice" type="button">出品価格をコピー</button>
+            <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <dl class="breakdown">
+          <div class="breakdown-row take-home"><dt>手元に残る金額</dt><dd id="takeHome">3,000円</dd></div>
+          <div class="breakdown-row"><dt>販売手数料（10%）</dt><dd id="salesFee">356円</dd></div>
+          <div class="breakdown-row"><dt>送料</dt><dd id="shippingFee">210円</dd></div>
+          <div class="breakdown-row"><dt>梱包資材費</dt><dd id="packingFee">0円</dd></div>
+        </dl>
+      </div>
+      <p class="formula-note">出品価格 − 販売手数料 − 送料 − 梱包資材費 ＝ 手元に残る金額</p>
+    </section>
+
+    <section class="info-section" aria-labelledby="places-title">
+      <h2 id="places-title">発送場所の目安</h2>
+      <div class="place-grid">
+        <article class="place-card easy">
+          <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-pin"></use></svg>らくらくメルカリ便</h3>
+          <p>セブン / ファミマ / ヤマト営業所 など</p>
+        </article>
+        <article class="place-card yuyu">
+          <h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-pin"></use></svg>ゆうゆうメルカリ便</h3>
+          <p>ローソン / 郵便局 / 郵便ポスト など</p>
+        </article>
+      </div>
+      <div class="notice"><svg class="ui-icon" aria-hidden="true"><use href="#icon-info"></use></svg><span>送料・手数料・発送場所は変更される場合があります。出品・発送前に最新の公式情報をご確認ください。</span></div>
+    </section>
+
+    <footer>
+      <p class="brand">by らくろぐ</p>
+      <p>このツールは非公式の目安計算ツールです。</p>
+    </footer>
+  </main>
+
+  <script>
+    // 送料一覧：価格改定時は、この配列の price を更新してください。
+    const SHIPPING_METHODS = [
+      { id: "mini", category: "small", name: "ゆうパケットポストmini", price: 180, place: "郵便ポスト / 郵便局 / ローソン など" },
+      { id: "nekoposu", category: "small", name: "ネコポス", price: 210, place: "セブン / ファミマ / ヤマト営業所 など" },
+      { id: "yupacket", category: "small", name: "ゆうパケット", price: 230, place: "郵便局 / ローソン など" },
+      { id: "post", category: "small", name: "ゆうパケットポスト", price: 220, place: "郵便ポスト / 郵便局 / ローソン など" },
+      { id: "compact", category: "box", name: "宅急便コンパクト", price: 450, place: "セブン / ファミマ / ヤマト営業所 など" },
+      { id: "plus", category: "box", name: "ゆうパケットプラス", price: 520, place: "ローソン / 郵便局 など" },
+      { id: "r60", category: "large", name: "らくらく60サイズ", price: 750, place: "セブン / ファミマ / ヤマト営業所 など" },
+      { id: "y60", category: "large", name: "ゆうゆう60サイズ", price: 750, place: "ローソン / 郵便局 など" },
+      { id: "r80", category: "large", name: "らくらく80サイズ", price: 850, place: "セブン / ファミマ / ヤマト営業所 など" },
+      { id: "y80", category: "large", name: "ゆうゆう80サイズ", price: 870, place: "ローソン / 郵便局 など" },
+      { id: "r100", category: "large", name: "らくらく100サイズ", price: 1050, place: "セブン / ファミマ / ヤマト営業所 など" },
+      { id: "y100", category: "large", name: "ゆうゆう100サイズ", price: 1070, place: "ローソン / 郵便局 など" }
+    ];
+
+    const CATEGORIES = [
+      { id: "small", label: "小さい荷物" },
+      { id: "box", label: "専用箱" },
+      { id: "large", label: "60〜100サイズ" }
+    ];
+
+    const FEE_RATE = 0.10;
+    const yen = value => `${Math.max(0, value).toLocaleString("ja-JP")}円`;
+    const amountInput = document.getElementById("desiredAmount");
+    const packingInput = document.getElementById("packingCost");
+    const shippingGroups = document.getElementById("shippingGroups");
+    const copyButton = document.getElementById("copyPrice");
+    const copyStatus = document.getElementById("copyStatus");
+    let activeCategory = "small";
+    let selectedShippingId = "nekoposu";
+
+    function renderShippingOptions() {
+      const methods = SHIPPING_METHODS.filter(method => method.category === activeCategory);
+      const tabs = CATEGORIES.map(category => `
+        <button class="category-tab" type="button" role="tab" id="tab-${category.id}"
+          aria-selected="${category.id === activeCategory}" aria-controls="shipping-panel"
+          data-category="${category.id}">${category.label}</button>`).join("");
+      const options = methods.map(method => `
+          <label class="shipping-option">
+            <input type="radio" name="shipping" value="${method.id}" ${method.id === selectedShippingId ? "checked" : ""}>
+            <span class="option-body">
+              <span class="radio-dot" aria-hidden="true"></span>
+              <span>
+                <span class="option-name">${method.name}</span>
+                <span class="option-place" title="発送：${method.place}">発送：${method.place}</span>
+              </span>
+              <span class="option-price">${yen(method.price)}</span>
+            </span>
+          </label>`).join("");
+      shippingGroups.innerHTML = `
+        <div class="category-tabs" role="tablist" aria-label="荷物のカテゴリ">${tabs}</div>
+        <p class="category-hint">選んだカテゴリの発送方法だけを表示しています。</p>
+        <div id="shipping-panel" class="shipping-list" role="tabpanel" aria-labelledby="tab-${activeCategory}">${options}</div>`;
+    }
+
+    function selectedShipping() {
+      const checked = document.querySelector('input[name="shipping"]:checked');
+      return SHIPPING_METHODS.find(method => method.id === checked?.value) || SHIPPING_METHODS.find(method => method.id === selectedShippingId);
+    }
+
+    // メルカリの販売手数料は出品価格の10%として計算（1円未満切り捨て）。
+    // 手元に残る額が希望額以上になる、最小の整数価格を求めます。
+    function minimumListingPrice(desired, shipping, packing) {
+      let price = Math.ceil((desired + shipping + packing) / (1 - FEE_RATE));
+      while (price - Math.floor(price * FEE_RATE) - shipping - packing < desired) price++;
+      while (price > 0 && (price - 1) - Math.floor((price - 1) * FEE_RATE) - shipping - packing >= desired) price--;
+      return price;
+    }
+
+    function calculate() {
+      const digits = amountInput.value.replace(/[^0-9]/g, "");
+      const desired = Number(digits);
+      const packingDigits = packingInput.value.replace(/[^0-9]/g, "");
+      const packing = packingDigits ? Number(packingDigits) : 0;
+      const method = selectedShipping();
+      const error = document.getElementById("amount-error");
+      const isValid = Number.isSafeInteger(desired) && desired > 0;
+
+      error.classList.toggle("visible", !isValid);
+      amountInput.setAttribute("aria-invalid", String(!isValid));
+
+      if (!isValid) {
+        document.getElementById("recommendedPrice").textContent = "—";
+        document.getElementById("salesFee").textContent = "—";
+        document.getElementById("shippingFee").textContent = yen(method.price);
+        document.getElementById("packingFee").textContent = yen(packing);
+        document.getElementById("takeHome").textContent = "—";
+        document.getElementById("resultMessage").textContent = "金額を入力すると自動で計算します";
+        copyButton.disabled = true;
+        return;
+      }
+
+      const price = minimumListingPrice(desired, method.price, packing);
+      const fee = Math.floor(price * FEE_RATE);
+      const takeHome = price - fee - method.price - packing;
+      document.getElementById("recommendedPrice").textContent = price.toLocaleString("ja-JP");
+      document.getElementById("salesFee").textContent = yen(fee);
+      document.getElementById("shippingFee").textContent = yen(method.price);
+      document.getElementById("packingFee").textContent = yen(packing);
+      document.getElementById("takeHome").textContent = yen(takeHome);
+      document.getElementById("resultMessage").textContent = `${method.name}を使う場合`;
+      copyButton.disabled = false;
+      copyStatus.textContent = "";
+    }
+
+    function formatAmountInput() {
+      const digits = amountInput.value.replace(/[^0-9]/g, "");
+      if (digits) amountInput.value = Number(digits).toLocaleString("ja-JP");
+    }
+
+    function formatPackingInput() {
+      const digits = packingInput.value.replace(/[^0-9]/g, "");
+      packingInput.value = digits ? Number(digits).toLocaleString("ja-JP") : "0";
+    }
+
+    async function copyRecommendedPrice() {
+      const price = document.getElementById("recommendedPrice").textContent.replace(/[^0-9]/g, "");
+      if (!price) return;
+      try {
+        await navigator.clipboard.writeText(price);
+      } catch (_) {
+        const temporary = document.createElement("textarea");
+        temporary.value = price;
+        temporary.setAttribute("readonly", "");
+        temporary.style.position = "fixed";
+        temporary.style.opacity = "0";
+        document.body.appendChild(temporary);
+        temporary.select();
+        document.execCommand("copy");
+        temporary.remove();
+      }
+      copyStatus.textContent = "コピーしました";
+      window.setTimeout(() => { copyStatus.textContent = ""; }, 1800);
+    }
+
+    renderShippingOptions();
+    calculate();
+    amountInput.addEventListener("input", calculate);
+    amountInput.addEventListener("focus", () => {
+      amountInput.value = amountInput.value.replace(/[^0-9]/g, "");
+      amountInput.select();
+    });
+    amountInput.addEventListener("blur", formatAmountInput);
+    packingInput.addEventListener("input", calculate);
+    packingInput.addEventListener("focus", () => {
+      packingInput.value = packingInput.value.replace(/[^0-9]/g, "");
+      packingInput.select();
+    });
+    packingInput.addEventListener("blur", formatPackingInput);
+    copyButton.addEventListener("click", copyRecommendedPrice);
+    shippingGroups.addEventListener("change", event => {
+      if (!event.target.matches('input[name="shipping"]')) return;
+      selectedShippingId = event.target.value;
+      calculate();
+    });
+    shippingGroups.addEventListener("click", event => {
+      const tab = event.target.closest(".category-tab");
+      if (!tab || tab.dataset.category === activeCategory) return;
+      activeCategory = tab.dataset.category;
+      selectedShippingId = SHIPPING_METHODS.find(method => method.category === activeCategory).id;
+      renderShippingOptions();
+      calculate();
+    });
+  </script>
+</body>
+</html>
